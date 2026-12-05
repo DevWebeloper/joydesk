@@ -27,7 +27,7 @@ import {
 import {UnredirectCount, unredirect} from './unredirect.js';
 import {ctrlDown, zoom, zoomLocked, zoomUnderPointer} from './zoom.js';
 
-export const PLAN = 260;
+export const PLAN = 265;
 
 const SELECT_HOLD = 1700;   // a bit more than the 1.5 s of the extension
 const APP_STARTED = `${GLib.getenv('CD_DIR')}/app-started`;
@@ -103,7 +103,8 @@ async function sticks(desk, check) {
         global.get_pointer()[0] === x0 && !desk._tickId);
     const [bx, by] = await push(desk, 'left', -0.9, -0.5, 300);
     check('and left and up', bx < -20 && by < 0, `${bx}, ${by}`);
-    const [rx, ry] = await push(desk, 'left', 0.15, 0.15, 200);
+    // The default dead zone is 0.05, so this push is inside it.
+    const [rx, ry] = await push(desk, 'left', 0.03, 0.03, 200);
     check('a stick inside the dead zone does nothing', rx === 0 && ry === 0);
 
     await withForm(null, async form => {
@@ -168,27 +169,45 @@ async function buttons(desk, check) {
             await waitFor(() => !keyboardShown()));
 
         const count = (keys, key) => keys.filter(k => k === key).length;
-        let keys = await form.keysDuring(() => hold(desk, 'left', 900));
-        const first = count(keys, Clutter.KEY_Left);
-        check('holding the D-pad repeats the arrow key', first >= 3, `${first} times`);
-        keys = await form.keysDuring(() => wait(300));
-        check('and stops when it is let go', keys.length === 0);
+        let keys;
+        // The D-pad does volume and workspaces by default; set to the arrow keys,
+        // it repeats them while held.
+        const arrows = {'up': 'up', 'down': 'down', 'left': 'left', 'right': 'right'};
+        await withSettings(desk, {'button-map': arrows}, async () => {
+            keys = await form.keysDuring(() => hold(desk, 'left', 900));
+            const first = count(keys, Clutter.KEY_Left);
+            check('holding the D-pad repeats the arrow key', first >= 3, `${first} times`);
+            keys = await form.keysDuring(() => wait(300));
+            check('and stops when it is let go', keys.length === 0);
+            for (const [name, symbol] of [
+                ['up', Clutter.KEY_Up], ['down', Clutter.KEY_Down], ['right', Clutter.KEY_Right],
+            ]) {
+                keys = await form.keysDuring(() => tap(desk, name));
+                check(`${name} sends one key`, keys.length === 1 && keys[0] === symbol, `${keys}`);
+            }
+        });
 
         for (const [name, symbol] of [
-            ['up', Clutter.KEY_Up], ['down', Clutter.KEY_Down], ['right', Clutter.KEY_Right],
             ['rb', Clutter.KEY_Tab], ['east', Clutter.KEY_Escape],
+            ['rt', Clutter.KEY_BackSpace], ['ls', Clutter.KEY_AudioMute],
+            ['rs', Clutter.KEY_AudioPlay], ['up', Clutter.KEY_AudioRaiseVolume],
+            ['down', Clutter.KEY_AudioLowerVolume],
         ]) {
             keys = await form.keysDuring(() => tap(desk, name));
-            check(`${name} sends one key`, keys.length === 1 && keys[0] === symbol, `${keys}`);
+            check(`${name} sends one key by default`, keys.length === 1 && keys[0] === symbol, `${keys}`);
         }
         keys = await form.keysDuring(() => tap(desk, 'lb'));
         check('lb sends Shift and Tab', keys[0] === Clutter.KEY_Shift_L && keys.length === 2 &&
             [Clutter.KEY_Tab, Clutter.KEY_ISO_Left_Tab].includes(keys[1]), `${keys}`);
-        keys = await form.keysDuring(async () => {
-            for (const name of ['lt', 'rt', 'ls', 'rs', 'guide'])
-                await tap(desk, name);
+        const nothing = {'lt': 'none', 'rt': 'none', 'ls': 'none', 'rs': 'none'};
+        await withSettings(desk, {'button-map': nothing, 'guide-leaves-game': false}, async () => {
+            keys = await form.keysDuring(async () => {
+                for (const name of ['lt', 'rt', 'ls', 'rs', 'guide'])
+                    await tap(desk, name);
+            });
         });
-        check('lt, rt, ls, rs and guide do nothing', keys.length === 0 && form.clicks === 2);
+        check('lt, rt, ls, rs and guide set to nothing do nothing',
+            keys.length === 0 && form.clicks === 2);
     });
 }
 
@@ -369,7 +388,7 @@ async function session(desk, report) {
     await withForm(null, async form => {
         await pointTo(desk, 800, 450);
         desk._onButton('south', true);
-        desk._onButton('left', true);
+        desk._onButton('rt', true);   // Backspace by default: a key held to repeat
         desk._onStick('left', 0.9, 0);
         await wait(100);
         const before = held();

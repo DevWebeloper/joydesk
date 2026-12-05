@@ -272,10 +272,12 @@ export async function leaveGame(desk, check, win, startOther) {
 
     win.make_fullscreen();
     await waitFor(() => desk._paused());
-    await tap(desk, 'guide');
-    await wait(400);
-    check('the middle button does nothing in a game while its setting is off',
-        !win.minimized && desk._paused(), state());
+    await withSettings(desk, {'guide-leaves-game': false}, async () => {
+        await tap(desk, 'guide');
+        await wait(400);
+        check('the middle button does nothing in a game while its setting is off',
+            !win.minimized && desk._paused(), state());
+    });
 
     await withSettings(desk, {'guide-leaves-game': true}, async () => {
         await hold(desk, 'guide', 900);

@@ -320,6 +320,7 @@ function pixels(widget) {
     const texture = widget.get_native().get_renderer().render_texture(snapshot.to_node(), null);
     return GLib.compute_checksum_for_bytes(GLib.ChecksumType.SHA256, texture.save_to_png_bytes());
 }
+settings.set_double('dead-zone', 0.2);   // the default, 0.05, is below the push
 await settle(200);   // a widget that is yet to be drawn has no picture
 const still = pixels(find(dlg, 'test-stick-left'));
 fake.callbacks.onStick('left', 0.1, 0);
@@ -329,13 +330,14 @@ check('test: a stick inside the dead zone moves in the picture, the text stays',
 settings.set_double('dead-zone', 0.05);
 await settle(200);
 check('test: the dead zone follows its setting', status() === 'Left stick moved', status());
-settings.reset('dead-zone');
+settings.set_double('dead-zone', 0.2);   // as when the picture "still" was taken
 fake.callbacks.onStick('left', 0, 0);
 fake.callbacks.onStick('right', 0.7, -0.7);
 check('test: the right stick too', status() === 'Right stick moved', status());
 fake.callbacks.onStick('right', 0, 0);
 await settle(200);
 check('test: back in the middle', pixels(find(dlg, 'test-stick-left')) === still);
+settings.reset('dead-zone');
 
 // Escape from the controller must not close the window here.
 const controllers = dlg.observe_controllers();
@@ -398,8 +400,8 @@ const pick = async (button, action) => {
 };
 
 check('every button of actions.js has a row', Object.keys(DEFAULTS).every(b => row(b)));
-check('defaults: A clicks, Menu is Enter, LT does nothing',
-    does('south') === 'Left click' && does('start') === 'Enter' && does('rt') === 'Nothing');
+check('defaults: A clicks, Menu is Enter, RT is Backspace',
+    does('south') === 'Left click' && does('start') === 'Enter' && does('rt').startsWith('Backspace'));
 check('defaults: no reset button is shown',
     Object.keys(DEFAULTS).every(b => !find(dlg, `reset-${b}`).visible) &&
     !find(dlg, 'reset-buttons').sensitive);
@@ -416,27 +418,27 @@ check('choice: only the desktop actions are marked',
     choices.every(([a, r]) => r.subtitle.includes('Not on the login and lock screens') !== ACTIONS[a].login));
 check('choice: exactly the present one is ticked', (() => {
     const ticked = choices.filter(([, r]) => findAll(r, w => w instanceof Gtk.CheckButton && w.active).length);
-    return ticked.length === 1 && ticked[0][0] === 'none';
+    return ticked.length === 1 && ticked[0][0] === 'slow-pointer';
 })());
-find(dlg, 'action-none').activate();
+find(dlg, 'action-slow-pointer').activate();
 await settle(500);
 check('choice: the same again writes nothing and goes back', untouched() && row('lt').get_mapped() &&
-    !find(dlg, 'action-none')?.get_mapped());
+    !find(dlg, 'action-slow-pointer')?.get_mapped());
 
-await pick('lt', 'slow-pointer');
-check('remap: only the changed button is written', map() === '{"lt":"slow-pointer"}', map());
+await pick('lt', 'middle-click');
+check('remap: only the changed button is written', map() === '{"lt":"middle-click"}', map());
 check('remap: the row follows, with a reset button',
-    does('lt').startsWith('Slow pointer\n') && find(dlg, 'reset-lt').visible);
+    does('lt').startsWith('Middle click\n') && find(dlg, 'reset-lt').visible);
 await pick('north', 'overview');
 check('remap: the row says where it does nothing',
     does('north') === 'Overview\nNot on the login and lock screens', does('north'));
-check('remap: both are kept', map() === '{"lt":"slow-pointer","north":"overview"}' ||
-    map() === '{"north":"overview","lt":"slow-pointer"}', map());
+check('remap: both are kept', map() === '{"lt":"middle-click","north":"overview"}' ||
+    map() === '{"north":"overview","lt":"middle-click"}', map());
 await pick('north', 'keyboard');
-check('remap: choosing the default takes the button out', map() === '{"lt":"slow-pointer"}', map());
+check('remap: choosing the default takes the button out', map() === '{"lt":"middle-click"}', map());
 find(dlg, 'reset-lt').emit('clicked');
 await settle();
-check('reset one: the setting is untouched again', untouched() && does('lt').startsWith('Nothing\n') &&
+check('reset one: the setting is untouched again', untouched() && does('lt').startsWith('Slow pointer\n') &&
     !find(dlg, 'reset-lt').visible, map());
 
 find(dlg, 'swap').emit('clicked');
@@ -466,7 +468,7 @@ settings.set_value('button-map', new GLib.Variant('a{ss}',
     {south: 'no-such-action', nose: 'click', rt: 'toString', rb: 'mute'}));
 await settle();
 check('unknown names: shown as the default, as the extension does',
-    does('south') === 'Left click' && does('rt') === 'Nothing' && does('rb').startsWith('Mute'));
+    does('south') === 'Left click' && does('rt').startsWith('Backspace') && does('rb').startsWith('Mute'));
 find(dlg, 'swap').emit('clicked');
 await settle();
 check('unknown names: gone after the next change',
@@ -559,6 +561,7 @@ settings.set_boolean('swap-sticks', true);
 await settle();
 check('zoom: with the sticks swapped, the text says the left one',
     zoomText() === 'Hold LT and push the left stick up or down. Zooms the app under the pointer.', zoomText());
+await setMap({lt: 'none'});
 check('zoom: the Buttons page says so at LT, and only there',
     Object.keys(DEFAULTS).filter(b => does(b).includes('zoom')).join() === 'lt' &&
     does('lt') === 'Nothing\nAlso used for zoom', does('lt'));

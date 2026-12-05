@@ -11,8 +11,8 @@ It works on GNOME only, not on KDE Plasma or other desktops.
 It works with any controller that libmanette has a mapping for. libmanette is
 the library GNOME uses for game controllers, and it reads SDL's controller
 database. The pad needs a stick to move the pointer: no button moves it. A pad
-without a stick (a D-pad-only pad, for example) still works for Tab, the arrow
-keys, Enter and Escape, but cannot click or use the on-screen keyboard, so it
+without a stick (a D-pad-only pad, for example) still works for Tab, Enter and
+Escape (and the arrow keys, if you set the D-pad to them), but cannot click or use the on-screen keyboard, so it
 cannot type a password.
 
 **Tested on GNOME 51 only**, on CachyOS (Arch based). The code was also written
@@ -44,10 +44,13 @@ change every button in the settings window (see below).
 | Select | View | Create or Share | Minus | Tap: Overview. Hold: start an app you choose. |
 | Right bumper | RB | R1 | R | Tab |
 | Left bumper | LB | L1 | L | Shift+Tab |
-| D-pad | | | | Arrow keys. Hold to repeat. |
+| D-pad | | | | Up / down: volume up / down. Left / right: workspace to the left / right. Not on the lock and login screens. |
 | Left trigger held, scroll stick up / down | LT | L2 | ZL | Zoom in / out (Ctrl and + / Ctrl and -) |
-| Triggers on their own, stick clicks | | | | Nothing |
-| Middle | Xbox | PS | Home | Nothing. Or, if you turn it on: leave a game, and go back to it. |
+| Left trigger on its own | LT | L2 | ZL | Slow pointer: while held, the pointer moves at a third of its speed |
+| Right trigger | RT | R2 | ZR | Backspace. Hold to repeat. |
+| Left stick click | LS | L3 | | Mute |
+| Right stick click | RS | R3 | | Play or pause |
+| Middle | Xbox | PS | Home | Leave a game, and go back to it. Turn it off if you want Steam to have this button. |
 | Select and Middle, held together | | | | Pause or resume the controller. Fixed. |
 | Select and Start, held together | | | | Nothing. Left free for other tools. |
 

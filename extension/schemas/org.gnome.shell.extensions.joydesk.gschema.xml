@@ -20,7 +20,7 @@
 
     <key name="dead-zone" type="d">
       <range min="0.05" max="0.6"/>
-      <default>0.2</default>
+      <default>0.05</default>
       <summary>Stick dead zone</summary>
       <description>How far a stick must be pushed before it does anything, from 0.05 (very touchy) to 0.6 (needs a big push). Raise it if the pointer drifts when you are not touching the stick.</description>
     </key>
@@ -68,9 +68,9 @@
     </key>
 
     <key name="guide-leaves-game" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Leave a game with the middle button</summary>
-      <description>A short press of the button in the middle (Xbox, PS, Home) minimizes the full screen window or game in use and shows the desktop. The next press brings it back. Steam uses this button too, so this is off by default. Nothing of this happens on the lock screen and the login screen.</description>
+      <description>A short press of the button in the middle (Xbox, PS, Home) minimizes the full screen window or game in use and shows the desktop. The next press brings it back. Steam uses this button too: turn this off if you want Steam to have it. Nothing of this happens on the lock screen and the login screen.</description>
     </key>
 
     <key name="select-hold-app" type="s">

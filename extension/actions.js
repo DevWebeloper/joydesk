@@ -46,14 +46,14 @@ export const DEFAULTS = {
     'select': 'overview',   // short press only; holding it is fixed
     'lb': 'shift-tab',
     'rb': 'tab',
-    'lt': 'none',
-    'rt': 'none',
-    'ls': 'none',
-    'rs': 'none',
-    'up': 'up',
-    'down': 'down',
-    'left': 'left',
-    'right': 'right',
+    'lt': 'slow-pointer',
+    'rt': 'backspace',
+    'ls': 'mute',
+    'rs': 'play-pause',
+    'up': 'volume-up',
+    'down': 'volume-down',
+    'left': 'workspace-left',
+    'right': 'workspace-right',
 };
 
 // `map` is the button-map setting as a plain object: only the changed buttons.
