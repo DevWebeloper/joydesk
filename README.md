@@ -287,6 +287,52 @@ extension for a gamepad. Checked against its code in December 2026:
 - **On-screen keyboard by itself.** DualShell opens the keyboard only from a
   button. Joydesk opens it when you click a text box with the controller.
 
+## FAQ
+
+**How do I use a game controller as a mouse on GNOME?**
+Install Joydesk with `./install.sh`, log out and back in, and enable it. The
+left stick moves the pointer, the bottom button (A on Xbox) left-clicks and the
+left button (X on Xbox) right-clicks. No root service or system daemon is needed.
+
+**Which GNOME versions does Joydesk work on?**
+GNOME 51. It was tested on CachyOS (Arch based) only. The code was written
+against the GNOME 48 to 50 sources too, but it has never been run there, so
+GNOME will not load it on those versions.
+
+**Which controllers work? Xbox, PlayStation, 8BitDo, Switch?**
+Any controller that libmanette has a mapping for. An Xbox Wireless Controller
+over Bluetooth was used by hand, and an 8BitDo pad with a 2.4 GHz dongle was
+recognised with the right layout. Other pads should work but nobody has tried
+them yet. The pad needs a stick to move the pointer.
+
+**Can I unlock or log in to GNOME with a controller?**
+Yes, if the pad has a stick. On the lock screen GNOME's on-screen keyboard
+opens by itself, so you can type your password. The login screen works too
+after `./install.sh --login-screen`, which asks first and uses sudo. A Bluetooth
+pad must be paired and trusted before boot.
+
+**Does Joydesk need root or /dev/uinput?**
+No. The virtual pointer and keyboard are made inside GNOME Shell. Root is used
+only for the optional login-screen step.
+
+**Will Joydesk get in the way of games or Steam?**
+The controller is read, not grabbed, so games still get every press. Joydesk
+pauses itself while a window is full screen. To pause it by hand, hold Select
+and the middle button (Xbox, PS or Home) together. Steam's desktop controller
+mode can conflict, see Games.
+
+**Is Joydesk on extensions.gnome.org?**
+Not yet. Install it from this repository with `./install.sh`. `make pack`
+builds the zip for extensions.gnome.org.
+
+**Does it need Aura Glass?**
+No. Joydesk works on any GNOME 51 desktop. The
+[Aura Glass](https://github.com/DevWebeloper/aura-glass) theme installs it as a
+recommended extension, off until you turn it on.
+
+**Does it work on KDE Plasma or other desktops?**
+No. GNOME only.
+
 ## Troubleshooting
 
 - Nothing happens: is the extension enabled? `gnome-extensions list --enabled`.
