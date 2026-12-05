@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<schemalist gettext-domain="joydesk">
+  <schema id="org.gnome.shell.extensions.joydesk"
+          path="/org/gnome/shell/extensions/joydesk/">
+
+    <key name="pointer-speed" type="i">
+      <range min="200" max="4000"/>
+      <default>1400</default>
+      <summary>Pointer speed</summary>
+      <description>How fast the mouse pointer moves when a stick is pushed all the way, in pixels per second.</description>
+    </key>
+
+    <key name="scroll-speed" type="i">
+      <range min="2" max="40"/>
+      <default>14</default>
+      <summary>Scroll speed</summary>
+      <description>How fast pages scroll when a stick is pushed all the way, in mouse wheel steps per second.</description>
+    </key>
+
+    <key name="dead-zone" type="d">
+      <range min="0.05" max="0.6"/>
+      <default>0.2</default>
+      <summary>Stick dead zone</summary>
+      <description>How far a stick must be pushed before it does anything, from 0.05 (very touchy) to 0.6 (needs a big push). Raise it if the pointer drifts when you are not touching the stick.</description>
+    </key>
+
+    <key name="swap-sticks" type="b">
+      <default>false</default>
+      <summary>Swap the sticks</summary>
+      <description>The right stick moves the pointer and the left stick scrolls. Off means the left stick moves the pointer and the right stick scrolls.</description>
+    </key>
+
+    <key name="zoom" type="b">
+      <default>true</default>
+      <summary>Zoom with LT and the scroll stick</summary>
+      <description>While LT (L2, ZL) is held, pushing the stick that scrolls up presses Ctrl and +, and pushing it down presses Ctrl and -. The window under the pointer gets the focus first. Browsers and many other apps zoom with these keys. LT then does its own action, if it has one, when it is let go without a zoom; an action that lasts while the button is held starts after a fifth of a second. Nothing of this happens on the lock screen and the login screen.</description>
+    </key>
+
+    <key name="auto-keyboard" type="b">
+      <default>true</default>
+      <summary>Open the on-screen keyboard by itself</summary>
+      <description>Show the GNOME on-screen keyboard when you click a text box and the controller was the last thing you used. On the lock screen and the login screen it always opens by itself, also when this is off.</description>
+    </key>
+
+    <key name="number-row" type="b">
+      <default>true</default>
+      <summary>Number row on the on-screen keyboard</summary>
+      <description>Show the numbers 1 to 0 above the letters of GNOME's on-screen keyboard.</description>
+    </key>
+
+    <key name="large-keys" type="b">
+      <default>true</default>
+      <summary>Large keys on the on-screen keyboard</summary>
+      <description>Make GNOME's on-screen keyboard wider, so that its keys are easier to hit. In apps it is also higher. On the lock and login screen, and in GNOME's own windows, a higher one could cover the text field.</description>
+    </key>
+
+    <key name="word-suggestions" type="b">
+      <default>true</default>
+      <summary>Word suggestions on the on-screen keyboard</summary>
+      <description>Show up to three words above the keys that begin with the letters you typed. There are words for English and Arabic keyboard layouts. They come from a list that is part of the extension: nothing is learned, saved or sent. There are never any on the lock screen and the login screen, in password fields and in terminals.</description>
+    </key>
+
+    <key name="pause-fullscreen" type="b">
+      <default>true</default>
+      <summary>Pause while a window is full screen</summary>
+      <description>The controller does not move the pointer or press keys while a full screen window or a Steam game is in use, so the game keeps all the button presses.</description>
+    </key>
+
+    <key name="guide-leaves-game" type="b">
+      <default>false</default>
+      <summary>Leave a game with the middle button</summary>
+      <description>A short press of the button in the middle (Xbox, PS, Home) minimizes the full screen window or game in use and shows the desktop. The next press brings it back. Steam uses this button too, so this is off by default. Nothing of this happens on the lock screen and the login screen.</description>
+    </key>
+
+    <key name="select-hold-app" type="s">
+      <default>''</default>
+      <summary>App to start by holding Select</summary>
+      <description>The desktop file ID of an app, for example org.gnome.Nautilus.desktop. Holding Select (View on Xbox, Create or Share on PlayStation, Minus on Switch) for one and a half seconds starts it. Empty means the button does nothing when held.</description>
+    </key>
+
+    <key name="natural-scroll" type="b">
+      <default>false</default>
+      <summary>Natural scrolling</summary>
+      <description>Reverse the scroll direction of the stick.</description>
+    </key>
+    <key name="button-map" type="a{ss}">
+      <default>{}</default>
+      <summary>Changed buttons</summary>
+      <description>Button name to action name, only for buttons that differ from the default. The names are in actions.js. Unknown names are ignored.</description>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,7 @@
+{
+    "uuid": "joydesk-test@devwebeloper.github.io",
+    "name": "Joydesk test",
+    "description": "Started by tests/run.sh inside a hidden shell. Not for normal use.",
+    "shell-version": ["48", "49", "50", "51"],
+    "session-modes": ["user", "unlock-dialog", "gdm"]
+}

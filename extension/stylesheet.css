@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+/* The row with words above the keys of GNOME's on-screen keyboard, see suggestions.js.
+   GNOME has no look for its buttons: they are as small as the word, which is hard to
+   hit with a stick. The grey is half see-through, so it fits dark and light themes. */
+.joydesk-words {
+  min-height: 30pt;
+  spacing: 8px;
+}
+
+.joydesk-words StButton {
+  min-height: 30pt;
+  min-width: 96pt;
+  padding: 0 12pt;
+  border-radius: 8px;
+  background-color: rgba(128, 128, 128, 0.25);
+}
+
+.joydesk-words StButton:hover {
+  background-color: rgba(128, 128, 128, 0.5);
+}
+
+.joydesk-words StButton:active {
+  background-color: rgba(128, 128, 128, 0.7);
+}

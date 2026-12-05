@@ -1,0 +1,12 @@
+# built by install.sh / make, never committed
+extension/schemas/gschemas.compiled
+*.shell-extension.zip
+/build/
+# scratch space for the tests
+/tmp/
+*.log
+
+# test scratch files
+.work/
+# private notes and copies of other projects' source
+/research/

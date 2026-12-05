@@ -1,0 +1,43 @@
+# Cheap checks only. Nothing here starts GNOME Shell or touches a login screen.
+# Written without being run on GitHub yet; the same commands pass on a local machine
+# except shellcheck, which was not installed there.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # A container with libmanette so tests/pads-test.js can load the real library.
+    container: fedora:42
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the tools
+        run: dnf install -y gjs libmanette glib2-devel nodejs ShellCheck diffutils findutils gawk
+
+      - name: Schema compiles (strict)
+        run: glib-compile-schemas --strict --dry-run extension/schemas
+
+      - name: JavaScript syntax
+        run: |
+          find extension -name '*.js' | while read -r f; do
+            node --input-type=module --check < "$f" || { echo "syntax error in $f"; exit 1; }
+          done
+
+      - name: Shell scripts
+        run: shellcheck -x install.sh uninstall.sh tests/install-test.sh
+
+      - name: Installer test (fake root, no sudo)
+        run: tests/install-test.sh
+
+      - name: Controller tests (libmanette)
+        run: gjs -m tests/pads-test.js
+
+      - name: Controller helper tests
+        run: gjs -m tests/pad-client-test.js
