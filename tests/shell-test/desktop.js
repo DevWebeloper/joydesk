@@ -27,7 +27,7 @@ import {
 import {UnredirectCount, unredirect} from './unredirect.js';
 import {ctrlDown, zoom, zoomLocked, zoomUnderPointer} from './zoom.js';
 
-export const PLAN = 251;
+export const PLAN = 260;
 
 const SELECT_HOLD = 1700;   // a bit more than the 1.5 s of the extension
 const APP_STARTED = `${GLib.getenv('CD_DIR')}/app-started`;
@@ -233,15 +233,15 @@ async function select(desk, check) {
     const both = async () => {
         desk._onButton('select', true);
         await wait(100);
-        desk._onButton('start', true);
+        desk._onButton('guide', true);
         await wait(SELECT_HOLD);
-        desk._onButton('start', false);
+        desk._onButton('guide', false);
         desk._onButton('select', false);
         await wait(200);
     };
     await both();
     let moved = await sweep(desk);
-    check('select and start held together pause the pad', desk._paused() && moved === 0, `${moved}`);
+    check('select and guide held together pause the pad', desk._paused() && moved === 0, `${moved}`);
     await both();
     moved = await sweep(desk);
     check('and the same again resumes it', !desk._paused() && moved > 0, `${moved}`);
@@ -535,9 +535,9 @@ async function lockScreen(desk, check) {
                 !Main.overview.visible && !appStarted() && !desk._holdId);
         });
         desk._onButton('select', true);
-        desk._onButton('start', true);
+        desk._onButton('guide', true);
         await wait(SELECT_HOLD);
-        desk._onButton('start', false);
+        desk._onButton('guide', false);
         desk._onButton('select', false);
         check('lock screen mode: the pad cannot be paused', !desk._paused());
 

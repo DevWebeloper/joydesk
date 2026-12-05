@@ -97,11 +97,12 @@ const isGame = win => win.fullscreen ||
 export default class Joydesk extends Extension {
     enable() {
         this._sessionActive = false;   // no input until logind says "active"
-        this._override = null;         // true: paused, false: on, with Select + Start
+        this._override = null;         // true: paused, false: on, with Select + Guide
         this._left = null;             // the game that was put away, see _leaveGame()
         this._sources = new Set();
         this._held = new Map();
         this._down = new Set();        // which of Select and Start are down
+        this._guideDown = false;       // Guide, for the pause with Select
         this._missing = null;          // name of the package that is not there
         this._guideSince = 0;          // when the middle button went down
         this._slow = 0;                // buttons that hold "slow-pointer"
@@ -146,6 +147,7 @@ export default class Joydesk extends Extension {
             // go of the buttons first, that looks like the user and is done.)
             onRemoved: () => {
                 this._down.clear();
+                this._guideDown = false;
                 this._guideSince = 0;
                 this._releaseAll();
             },
@@ -254,6 +256,7 @@ export default class Joydesk extends Extension {
         this._sessionActive = active;
         if (!active) {
             this._down.clear();
+            this._guideDown = false;
             this._guideSince = 0;
             this._releaseAll();
             this._pads.close();
@@ -334,6 +337,17 @@ export default class Joydesk extends Extension {
         if (!this._sessionActive)
             return;
 
+        // Select and Guide, held together, also work while paused. Not on the login
+        // and lock screen: there is no pause there.
+        if (name === 'guide') {
+            this._guideDown = pressed;
+            if (!pressed)
+                this._cancelChord();
+            else if (this._down.has('select') && !this._onLoginScreen()) {
+                this._startChord();
+                return;
+            }
+        }
         // It must work in a game, so also while paused.
         if (name === 'guide' && this._guideLeavesGame && !this._onLoginScreen()) {
             this._onGuide(pressed);
@@ -343,13 +357,16 @@ export default class Joydesk extends Extension {
         if (pressed)
             this._guideSince = 0;
 
-        // Held together, these two also work while paused. On the login and lock
-        // screen there is no pause, so there they are buttons like the others.
+        // On the login and lock screen these two are buttons like the others. Held
+        // together they do nothing, and Select with Guide pauses (see _startChord).
         if (name === 'select' || name === 'start') {
-            if (pressed)
+            if (pressed) {
                 this._down.add(name);
-            else
+            } else {
                 this._down.delete(name);
+                if (name === 'select')
+                    this._cancelChord();
+            }
             if (!this._onLoginScreen()) {
                 this._onSelectOrStart(name, pressed);
                 return;
@@ -495,10 +512,29 @@ export default class Joydesk extends Extension {
             win.delete(global.display.get_current_time_roundtrip());
     }
 
-    // Held together, in any order, they pause or resume the pad. So each one does
-    // its own action only when it goes up and the other one did not join it:
-    // otherwise a pause could also send Enter in a chat. Held alone, Select starts
-    // the app from the settings.
+    // Select and Guide, held together, in any order, pause or resume the pad. So
+    // neither does anything of its own: otherwise a pause could also open the
+    // overview, or leave the game.
+    _startChord() {
+        this._cancelChord();
+        this._cancel(this._holdId);    // not the app of "hold Select"
+        this._holdId = 0;
+        this._waiting = null;          // and no overview when Select goes up
+        this._guideSince = 0;          // so that Guide going up is not a short press
+        this._release('guide');        // in case it went down first and did something
+        this._chordId = this._after(SELECT_HOLD_MS, () => this._togglePause());
+    }
+
+    _cancelChord() {
+        this._cancel(this._chordId);
+        this._chordId = 0;
+    }
+
+    // Select and Start held together do nothing: that is left for other tools,
+    // such as a game mode switcher. Each one does its own action only when it
+    // goes up and the other one did not join it, so that they do not also send
+    // Enter in a chat or open the overview. Held alone, Select starts the app
+    // from the settings.
     _onSelectOrStart(name, pressed) {
         this._cancel(this._holdId);
         this._holdId = 0;
@@ -508,10 +544,13 @@ export default class Joydesk extends Extension {
             this._release(name);
             return;
         }
+        if (name === 'select' && this._guideDown) {
+            this._startChord();
+            return;
+        }
         if (this._down.size === 2) {
             this._waiting = null;
             this._release('start');
-            this._holdId = this._after(SELECT_HOLD_MS, () => this._togglePause());
             return;
         }
         if (this._paused())
@@ -574,7 +613,7 @@ export default class Joydesk extends Extension {
     }
 
     _togglePause() {
-        this._holdId = 0;
+        this._chordId = 0;
         this._override = !this._paused();
         this._releaseAll();
         Main.notify('Joydesk',
@@ -814,6 +853,7 @@ export default class Joydesk extends Extension {
         for (const name of [...this._held.keys()])
             this._release(name);
         this._cancel(this._holdId);
+        this._cancel(this._chordId);
         this._cancel(this._ltId);
         this._cancel(this._tickId);
         this._reset();
@@ -821,6 +861,7 @@ export default class Joydesk extends Extension {
 
     _reset() {
         this._holdId = 0;
+        this._chordId = 0;             // the timer of Select + Guide
         this._waiting = null;          // Select or Start, if its action is still to come
         this._lt = null;               // null, 'waiting', 'acting' or 'zooming', while LT is down
         this._ltId = 0;

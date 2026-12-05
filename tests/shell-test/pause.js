@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Select and Start, held together, pause and resume the pad.
+// Select and Guide, held together, pause and resume the pad. Select and Start,
+// held together, do nothing: that is left for other tools.
 
 import GLib from 'gi://GLib';
 
@@ -13,10 +14,9 @@ import {
 const HOLD = 1700;   // a bit more than the 1.5 s of the extension
 const APP_STARTED = `${GLib.getenv('CD_DIR')}/app-started`;
 
-const other = button => button === 'start' ? 'select' : 'start';
-
 // Nobody presses two buttons at exactly the same time.
-export async function bothButtons(desk, firstDown = 'select', firstUp = 'start', ms = HOLD) {
+async function pair(desk, [a, b], firstDown, firstUp, ms) {
+    const other = button => button === a ? b : a;
     desk._onButton(firstDown, true);
     await wait(100);
     desk._onButton(other(firstDown), true);
@@ -27,13 +27,21 @@ export async function bothButtons(desk, firstDown = 'select', firstUp = 'start',
     await wait(200);
 }
 
+// The pause.
+export const bothButtons = (desk, firstDown = 'select', firstUp = 'guide', ms = HOLD) =>
+    pair(desk, ['select', 'guide'], firstDown, firstUp, ms);
+
+// Nothing.
+export const selectAndStart = (desk, firstDown = 'select', firstUp = 'start', ms = HOLD) =>
+    pair(desk, ['select', 'start'], firstDown, firstUp, ms);
+
 export async function startAndSelect(desk, check) {
     await withForm(null, async form => {
         // Enter would press this button. In a chat it would send the message.
         await form.focusButton();
         await withSettings(desk, {'select-hold-app': 'cd-test-app.desktop'}, async () => {
-            for (const down of ['select', 'start']) {
-                for (const up of ['select', 'start']) {
+            for (const down of ['select', 'guide']) {
+                for (const up of ['select', 'guide']) {
                     let nothing, paused, resumed;
                     const keys = await form.keysDuring(async () => {
                         await bothButtons(desk, down, up, 200);
@@ -45,7 +53,7 @@ export async function startAndSelect(desk, check) {
                         resumed = !desk._paused() && await sweep(desk) > 0;
                     });
                     const started = GLib.unlink(APP_STARTED) === 0;
-                    check(`${down} first, then ${other(down)}, ${up} up first: ` +
+                    check(`${down} first, then the other, ${up} up first: ` +
                         'pauses and resumes when held, and does nothing else',
                         nothing && paused && resumed && !keys.length && !form.clicks && !started &&
                         !Main.overview.visible,
@@ -58,6 +66,54 @@ export async function startAndSelect(desk, check) {
                     form.clicks = 0;
                 }
             }
+
+            // Left for other tools, such as a game mode switcher.
+            for (const down of ['select', 'start']) {
+                for (const up of ['select', 'start']) {
+                    let still;
+                    const keys = await form.keysDuring(async () => {
+                        await selectAndStart(desk, down, up);
+                        await wait(300);
+                        still = !desk._paused() && await sweep(desk) > 0;
+                    });
+                    const started = GLib.unlink(APP_STARTED) === 0;
+                    check(`${down} and start held together, ${up} up first: does nothing`,
+                        still && !keys.length && !form.clicks && !started && !Main.overview.visible,
+                        `still ${still}, keys ${keys}, app ${started}`);
+                    Main.overview.hide();
+                    await waitFor(() => !Main.overview.visible);
+                    await form.focusButton();
+                    form.clicks = 0;
+                }
+            }
+
+            // Guide is part of the pause, so it must not also leave the game.
+            await withSettings(desk, {'guide-leaves-game': true}, async () => {
+                const left = desk._leaveGame, back = desk._backToGame;
+                let calls = 0;
+                desk._leaveGame = () => { calls++; return false; };
+                desk._backToGame = () => { calls++; };
+                try {
+                    for (const down of ['select', 'guide']) {
+                        for (const up of ['select', 'guide']) {
+                            await bothButtons(desk, down, up, 200);
+                            await bothButtons(desk, down, up);
+                            const paused = desk._paused();
+                            if (paused)
+                                await bothButtons(desk, down, up);
+                            check(`${down} first, ${up} up first: Guide does not also leave the game`,
+                                paused && !desk._paused() && calls === 0 && !Main.overview.visible,
+                                `paused ${paused}, calls ${calls}`);
+                            Main.overview.hide();
+                            await waitFor(() => !Main.overview.visible);
+                            calls = 0;
+                        }
+                    }
+                } finally {
+                    desk._leaveGame = left;
+                    desk._backToGame = back;
+                }
+            });
         });
 
         await hold(desk, 'start', HOLD);
@@ -88,7 +144,7 @@ export async function startAndSelect(desk, check) {
                 for (const ms of [300, HOLD]) {
                     form.entry.text = 'a'.repeat(200);
                     await form.focusEntry();
-                    await bothButtons(desk, 'start', 'start', ms);
+                    await selectAndStart(desk, 'start', 'start', ms);
                     const {length} = form.entry.text;
                     await wait(500);
                     if (leftButtonDown() || desk._held.size || form.entry.text.length !== length)
@@ -113,6 +169,17 @@ export async function lostWithStart(desk, check) {
     await tap(desk, 'select');
     check('start lost with its controller is forgotten: select works as before',
         await waitFor(() => Main.overview.visible) && !desk._paused());
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible);
+
+    desk._onButton('select', true);
+    desk._onButton('guide', true);
+    desk._pads._call('onRemoved');
+    await wait(HOLD);
+    desk._onButton('select', false);
+    desk._onButton('guide', false);
+    check('select and guide lost with their controller do not pause the pad',
+        !desk._paused() && !desk._chordId);
     Main.overview.hide();
     await waitFor(() => !Main.overview.visible);
 
@@ -184,9 +251,9 @@ export async function pauseInApp(desk, check, win) {
 
     win.make_fullscreen();
     const paused = await waitFor(() => desk._paused());
-    await bothButtons(desk, 'start');
+    await bothButtons(desk, 'guide');
     moved = await sweep(desk);
-    check('start first, then select, resumes the pad in a full-screen window',
+    check('guide first, then select, resumes the pad in a full-screen window',
         paused && !desk._paused() && moved > 0, `${paused} ${moved}`);
     if (desk._paused())
         await bothButtons(desk);

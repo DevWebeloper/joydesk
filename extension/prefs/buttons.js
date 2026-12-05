@@ -125,7 +125,7 @@ export function buttonsPage(ctx) {
     const pauseRow = new Adw.ActionRow({
         use_markup: false,
         subtitle: _('Pauses the controller, or turns it on again'),
-        name: 'fixed-select-start',
+        name: 'fixed-select-guide',
     });
     fixed.add(holdRow);
     fixed.add(pauseRow);
@@ -191,10 +191,10 @@ export function buttonsPage(ctx) {
 
     const refreshNames = () => {
         roundGroup.description = !ctx.names.byPlace ? '' : _('Named by where they sit. On Xbox, the bottom button is A and the right one is B. On PlayStation: Cross and Circle. On Nintendo: B and A.');
-        const {select, start} = ctx.names.long;
+        const {select, guide} = ctx.names.long;
         holdRow.title = _('Hold %s').replace('%s', select);
         pauseRow.title = _('Hold %s and %s together')
-            .replace('%s', select).replace('%s', start);
+            .replace('%s', select).replace('%s', ctx.names.byPlace ? _('the middle button') : guide);
         refresh();
     };
     ctx.onPads(refreshNames);

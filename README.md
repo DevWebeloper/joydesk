@@ -48,7 +48,8 @@ change every button in the settings window (see below).
 | Left trigger held, scroll stick up / down | LT | L2 | ZL | Zoom in / out (Ctrl and + / Ctrl and -) |
 | Triggers on their own, stick clicks | | | | Nothing |
 | Middle | Xbox | PS | Home | Nothing. Or, if you turn it on: leave a game, and go back to it. |
-| Select and Start, held together | | | | Pause or resume the controller. Fixed. |
+| Select and Middle, held together | | | | Pause or resume the controller. Fixed. |
+| Select and Start, held together | | | | Nothing. Left free for other tools. |
 
 On the lock screen and the login screen, Start (or any button set to Enter)
 does nothing while the password box is empty. See "Security" for why.
@@ -246,20 +247,23 @@ The controller is read, not grabbed. Games that read it directly still get
 every press. While a window is full screen, Joydesk pauses itself, so
 a game does not also move your pointer. A game in a normal window gets the
 button presses and the desktop gets them too. If that is a problem, pause with
-Select and Start held together.
+Select and the middle button (Xbox, PS or Home) held together for one and a half
+seconds.
 
-A pause you start this way lasts until you hold Select and Start again. Going to
+A pause you start this way lasts until you hold them again. Going to
 the lock or login screen also ends it, so you can always unlock with the pad.
-Because Start is part of this shortcut, its own action happens when you let go
-of it, not when you press it. Mouse buttons and repeating keys set on Start begin
-after holding it for 0.2 seconds.
+Select and Start held together do nothing in Joydesk. They are left free for
+other tools. Because Start can still be part of that, its own action happens
+when you let go of it, not when you press it. Mouse buttons and repeating keys
+set on Start begin after holding it for 0.2 seconds.
 
 The button in the middle (Xbox, PS or Home) can put a game away. This is off
 until you turn on "Leave a game with ..." in the settings. A short press
 minimizes the full-screen window or game and shows the desktop, where the
 controller works again. The next press brings the game back. A long press does
 nothing, because that turns many controllers off. The game is not paused or
-closed by this. Steam uses the same button, so turn off the Steam overlay, and
+closed by this. Held together with Select, this button pauses Joydesk instead and
+does nothing else. Steam uses the same button, so turn off the Steam overlay, and
 the option that lets this button focus Steam, in Steam's settings. Not yet
 tested with a real game.
 

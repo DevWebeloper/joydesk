@@ -382,7 +382,7 @@ fake.plug(SWITCH);
 check('names: swap and the fixed holds follow too',
     find(dlg, 'swap-row').title === 'Swap B and A' &&
     find(dlg, 'fixed-select').title === 'Hold Minus' &&
-    find(dlg, 'fixed-select-start').title === 'Hold Minus and Plus together');
+    find(dlg, 'fixed-select-guide').title === 'Hold Minus and Home together');
 fake.plug(XBOX);
 
 // ---- 5. Buttons: remap, reset, swap ----
