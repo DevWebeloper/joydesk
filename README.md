@@ -270,13 +270,6 @@ in Steam's settings for the controller page and turn off Steam Input for the
 desktop. The menu names change between Steam versions, and this has not been
 tested.
 
-## Related work
-
-[DualShell](https://codeberg.org/inbalboa/gnome-dualshell) also controls the
-GNOME desktop with a gamepad, and it has more desktop actions than this
-extension. Joydesk is about the lock screen and the login screen, and
-about the on-screen keyboard that opens by itself.
-
 ## Troubleshooting
 
 - Nothing happens: is the extension enabled? `gnome-extensions list --enabled`.
