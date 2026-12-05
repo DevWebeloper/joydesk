@@ -5,7 +5,7 @@
 //
 // The pad is only read, never grabbed, so games keep getting every press. It is
 // read by a helper process (pad-client.js): the library for it can hang, and here
-// that would freeze the desktop. So never import Manette or pads.js in this file.
+// that would freeze the desktop. So Manette and pads.js are not imported here.
 // All input is made inside gnome-shell: no /dev/uinput device, no root process.
 
 import Clutter from 'gi://Clutter';
@@ -164,12 +164,14 @@ export default class Joydesk extends Extension {
             console.error(`Joydesk: could not start: ${e}\n${e.stack}`));
     }
 
-    // "unlock-dialog" is in metadata.json because the lock screen is one of the
-    // places this extension is for: somebody who uses only a controller must be
-    // able to move the pointer, open the on-screen keyboard and unlock there.
-    // It never reads what is typed there: the word suggestions, which look at the
-    // text field of an app, are off while locked. It starts no app while locked.
     disable() {
+        // "unlock-dialog" is in metadata.json because the lock screen is one of
+        // the places this extension is for: somebody who uses only a controller
+        // must be able to move the pointer, open the on-screen keyboard and
+        // unlock there. It never reads what is typed there, it only checks
+        // whether the password field is empty. The word suggestions stay
+        // connected to the input method but do nothing while locked, because
+        // they have no word list there. It starts no app while locked.
         this._run = null;
 
         this._settings.disconnectObject(this);
@@ -288,9 +290,9 @@ export default class Joydesk extends Extension {
         this._notice = this._notify(
             _('Joydesk needs one more package'),
             _('Install “%s”, then log out and back in.').format(name));
-        this._notice.connect('destroy', () => {
+        this._notice.connectObject('destroy', () => {
             this._notice = null;
-        });
+        }, this);
     }
 
     // Unlike Main.notify(), this one stays in the message list until it is read.

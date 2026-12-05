@@ -246,6 +246,11 @@ export class PadClient {
         run.cancellable.cancel();
         // Not a polite request: a helper that loops would never hear it.
         run.process.force_exit();
+        try {
+            run.input.close(null);
+        } catch {
+            // Already closed: the helper is gone either way.
+        }
     }
 
     // Count the ticks without a line. See the top of the file.
@@ -272,8 +277,15 @@ export class PadClient {
             } catch {
                 // Cancelled by _stop(), or broken: then it is the same as the end.
             }
-            if (run !== this._run)
+            if (run !== this._run) {
+                // The read that _stop() cancelled: nothing else uses this stream.
+                try {
+                    run.output.close(null);
+                } catch {
+                    // Already closed.
+                }
                 return;
+            }
             if (bytes === null) {
                 this._fail('ended');
                 return;
