@@ -270,6 +270,19 @@ in Steam's settings for the controller page and turn off Steam Input for the
 desktop. The menu names change between Steam versions, and this has not been
 tested.
 
+## Compared with DualShell
+
+[DualShell](https://codeberg.org/inbalboa/gnome-dualshell) is another GNOME
+extension for a gamepad. Checked against its code in December 2026:
+
+- **No desktop freeze.** DualShell loads libmanette inside GNOME Shell.
+  Joydesk reads the pad in a separate helper, so a libmanette hang cannot
+  freeze the desktop (see How it works).
+- **Login and lock screen.** DualShell runs only after you log in. Joydesk
+  also runs on the lock screen and, with `--login-screen`, on the login screen.
+- **On-screen keyboard by itself.** DualShell opens the keyboard only from a
+  button. Joydesk opens it when you click a text box with the controller.
+
 ## Troubleshooting
 
 - Nothing happens: is the extension enabled? `gnome-extensions list --enabled`.
